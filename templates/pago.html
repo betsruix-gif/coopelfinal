@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Proceso de Pago{% endblock %}
+{% block content %}
+<h2 class="mb-4">Proceso de Pago</h2>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="card mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Método de Pago</h5>
+        
+        <div class="mb-3">
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="metodo_pago" id="tarjeta" value="tarjeta" checked>
+            <label class="form-check-label" for="tarjeta">
+              Tarjeta de Crédito/Débito
+            </label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="metodo_pago" id="transferencia" value="transferencia">
+            <label class="form-check-label" for="transferencia">
+              Transferencia Bancaria
+            </label>
+          </div>
+        </div>
+        
+        <!-- Formulario para tarjeta -->
+        <div id="form-tarjeta">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="numero_tarjeta" class="form-label">Número de Tarjeta</label>
+              <input type="text" class="form-control" id="numero_tarjeta" name="numero_tarjeta" placeholder="1234 5678 9012 3456">
+            </div>
+            <div class="col-md-6">
+              <label for="nombre_tarjeta" class="form-label">Nombre en la Tarjeta</label>
+              <input type="text" class="form-control" id="nombre_tarjeta" name="nombre_tarjeta">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label for="mes_vencimiento" class="form-label">Mes de Vencimiento</label>
+              <select class="form-select" id="mes_vencimiento" name="mes_vencimiento">
+                <option value="">Mes</option>
+                {% for i in range(1, 13) %}
+                <option value="{{ i }}">{{ i }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="ano_vencimiento" class="form-label">Año de Vencimiento</label>
+              <select class="form-select" id="ano_vencimiento" name="ano_vencimiento">
+                <option value="">Año</option>
+                {% for i in range(2023, 2040) %}
+                <option value="{{ i }}">{{ i }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="cvv" class="form-label">CVV</label>
+              <input type="text" class="form-control" id="cvv" name="cvv" placeholder="123">
+            </div>
+          </div>
+        </div>
+        
+        <!-- Formulario para transferencia -->
+        <div id="form-transferencia" style="display: none;">
+          <div class="mb-3">
+            <label class="form-label">Datos para Transferencia</label>
+            <div class="alert alert-info">
+              <p><strong>Banco:</strong> Banco Ejemplo</p>
+              <p><strong>Cuenta:</strong> 1234-5678-9012-3456</p>
+              <p><strong>Beneficiario:</strong> Tienda Online S.A.</p>
+              <p><strong>CLABE:</strong> 012345678901234567</p>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="comprobante" class="form-label">Comprobante de Transferencia</label>
+            <input type="file" class="form-control" id="comprobante" name="comprobante">
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Dirección de Envío</h5>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label for="direccion" class="form-label">Dirección</label>
+            <input type="text" class="form-control" id="direccion" name="direccion" required>
+          </div>
+          <div class="col-md-6">
+            <label for="ciudad" class="form-label">Ciudad</label>
+            <input type="text" class="form-control" id="ciudad" name="ciudad" required>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label for="estado" class="form-label">Estado</label>
+            <input type="text" class="form-control" id="estado" name="estado" required>
+          </div>
+          <div class="col-md-4">
+            <label for="codigo_postal" class="form-label">Código Postal</label>
+            <input type="text" class="form-control" id="codigo_postal" name="codigo_postal" required>
+          </div>
+          <div class="col-md-4">
+            <label for="pais" class="form-label">País</label>
+            <input type="text" class="form-control" id="pais" name="pais" value="México" required>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Resumen del Pedido</h5>
+        {% for item in productos_carrito %}
+        <div class="d-flex justify-content-between mb-2">
+          <span>{{ item.producto.nombre }} (x{{ item.cantidad }})</span>
+          <span>${{ item.producto.precio * item.cantidad }}</span>
+        </div>
+        {% endfor %}
+        <hr>
+        <div class="d-flex justify-content-between mb-2">
+          <span>Subtotal:</span>
+          <span>${{ total }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span>Envío:</span>
+          <span>${{ envio }}</span>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between mb-3">
+          <strong>Total:</strong>
+          <strong>${{ total + envio }}</strong>
+        </div>
+        <button type="button" class="btn btn-primary w-100" onclick="procesarPago()">Confirmar Pedido</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
